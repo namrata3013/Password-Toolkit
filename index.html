@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Security Toolkit | Cybersecurity Portfolio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            color: #333;
+            animation: fadeInUp 0.6s ease;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon {
+            font-size: 1.3em;
+        }
+
+        input[type="text"], input[type="password"], input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            font-weight: 600;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            animation: slideIn 0.4s ease;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .strength-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .strength-fill {
+            height: 100%;
+            transition: width 0.5s ease, background 0.5s ease;
+            border-radius: 4px;
+        }
+
+        .weak { background: #f44336; }
+        .moderate { background: #ff9800; }
+        .strong { background: #4caf50; }
+
+        .feedback-list {
+            list-style: none;
+            margin-top: 10px;
+        }
+
+        .feedback-list li {
+            padding: 5px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .feedback-list li:before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .generated-password {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.2em;
+            word-break: break-all;
+            margin: 10px 0;
+            border: 2px dashed #667eea;
+            position: relative;
+        }
+
+        .copy-btn {
+            background: #4caf50;
+            padding: 8px 16px;
+            font-size: 0.9em;
+            margin-top: 10px;
+            width: auto;
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .entropy-display {
+            background: #e3f2fd;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-weight: 600;
+            color: #1976d2;
+        }
+
+        .breach-warning {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #c62828;
+            margin-top: 10px;
+        }
+
+        .breach-safe {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #2e7d32;
+            margin-top: 10px;
+        }
+
+        .history-item {
+            background: #f5f5f5;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideIn 0.3s ease;
+        }
+
+        .history-password {
+            font-family: 'Courier New', monospace;
+            flex: 1;
+            word-break: break-all;
+        }
+
+        .history-strength {
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .clear-history {
+            background: #f44336;
+            width: auto;
+            padding: 8px 16px;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .stat-box {
+            background: #f5f5f5;
+            padding: 12px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 Password Security Toolkit</h1>
+            <p class="subtitle">Advanced Cybersecurity Analysis & Generation</p>
+        </header>
+
+        <div class="cards-grid">
+            <!-- Password Analyzer -->
+            <div class="card">
+                <h2><span class="icon">🔍</span> Analyze Password</h2>
+                <input type="password" id="analyzeInput" placeholder="Enter password to analyze">
+                <button onclick="analyzePassword()">Analyze Strength</button>
+                <div id="analyzeResult" class="result"></div>
+            </div>
+
+            <!-- Password Generator -->
+            <div class="card">
+                <h2><span class="icon">⚡</span> Generate Password</h2>
+                <label>Length: <input type="number" id="genLength" value="16" min="8" max="64" style="width: 80px;"></label>
+                <div class="options">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="genUppercase" checked> Uppercase
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="genNumbers" checked> Numbers
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="genSymbols" checked> Symbols
+                    </label>
+                </div>
+                <button onclick="generatePassword()">Generate Secure Password</button>
+                <div id="genResult" class="result"></div>
+            </div>
+
+            <!-- Breach Checker -->
+            <div class="card">
+                <h2><span class="icon">🛡️</span> Breach Check</h2>
+                <input type="password" id="breachInput" placeholder="Check if password was breached">
+                <button onclick="checkBreach()">Check Breach Database</button>
+                <div id="breachResult" class="result"></div>
+            </div>
+
+            <!-- Password History -->
+            <div class="card">
+                <h2><span class="icon">📜</span> Password History</h2>
+                <p style="color: #666; font-size: 0.9em;">Recently generated passwords</p>
+                <div id="historyList"></div>
+                <button class="clear-history" onclick="clearHistory()">Clear History</button>
+            </div>
+        </div>
+
+        <footer>
+            <p>Built for Cybersecurity Portfolio | Uses HaveIBeenPwned API</p>
+        </footer>
+    </div>
+
+    <script>
+        let passwordHistory = [];
+
+        // Calculate password entropy
+        function calculateEntropy(password) {
+            let charset = 0;
+            if (/[a-z]/.test(password)) charset += 26;
+            if (/[A-Z]/.test(password)) charset += 26;
+            if (/[0-9]/.test(password)) charset += 10;
+            if (/[^a-zA-Z0-9]/.test(password)) charset += 32;
+            
+            return Math.log2(Math.pow(charset, password.length)).toFixed(2);
+        }
+
+        // Analyze password strength
+        function analyzePassword() {
+            const password = document.getElementById('analyzeInput').value;
+            const resultDiv = document.getElementById('analyzeResult');
+            
+            if (!password) {
+                resultDiv.innerHTML = '<p style="color: #f44336;">Please enter a password</p>';
+                resultDiv.classList.add('show');
+                return;
+            }
+
+            let score = 0;
+            let feedback = [];
+            const commonPasswords = ['password', '123456', '12345678', 'qwerty', 'abc123'];
+
+            // Length check
+            if (password.length >= 12) score += 2;
+            else if (password.length >= 8) {
+                score += 1;
+                feedback.push("Consider using 12+ characters");
+            } else {
+                feedback.push("Password too short! Use at least 8 characters");
+            }
+
+            // Complexity checks
+            if (!/[a-z]/.test(password)) feedback.push("Add lowercase letters");
+            else score += 1;
+
+            if (!/[A-Z]/.test(password)) feedback.push("Add uppercase letters");
+            else score += 1;
+
+            if (!/[0-9]/.test(password)) feedback.push("Add numbers");
+            else score += 1;
+
+            if (!/[^a-zA-Z0-9]/.test(password)) feedback.push("Add special characters (!@#$%)");
+            else score += 2;
+
+            // Common password check
+            if (commonPasswords.includes(password.toLowerCase())) {
+                score = 0;
+                feedback.push("⚠️ CRITICAL: This is a commonly used password!");
+            }
+
+            // Sequential patterns
+            if (/(012|123|234|345|456|567|678|789|abc|bcd|cde)/i.test(password)) {
+                score -= 1;
+                feedback.push("Avoid sequential patterns");
+            }
+
+            score = Math.max(0, score);
+            let strength, strengthClass, percentage;
+            
+            if (score >= 7) {
+                strength = "STRONG 💪";
+                strengthClass = "strong";
+                percentage = 100;
+            } else if (score >= 5) {
+                strength = "MODERATE ⚠️";
+                strengthClass = "moderate";
+                percentage = 65;
+            } else {
+                strength = "WEAK ❌";
+                strengthClass = "weak";
+                percentage = 30;
+            }
+
+            const entropy = calculateEntropy(password);
+
+            let html = `
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="stat-value">${score}/7</div>
+                        <div class="stat-label">Score</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">${password.length}</div>
+                        <div class="stat-label">Length</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">${entropy}</div>
+                        <div class="stat-label">Entropy (bits)</div>
+                    </div>
+                </div>
+                <div style="margin-top: 15px;">
+                    <strong>Strength: ${strength}</strong>
+                    <div class="strength-bar">
+                        <div class="strength-fill ${strengthClass}" style="width: ${percentage}%"></div>
+                    </div>
+                </div>
+            `;
+
+            if (feedback.length > 0) {
+                html += '<ul class="feedback-list">';
+                feedback.forEach(item => {
+                    html += `<li>${item}</li>`;
+                });
+                html += '</ul>';
+            }
+
+            resultDiv.innerHTML = html;
+            resultDiv.classList.add('show');
+        }
+
+        // Generate secure password
+        function generatePassword() {
+            const length = parseInt(document.getElementById('genLength').value);
+            const useUppercase = document.getElementById('genUppercase').checked;
+            const useNumbers = document.getElementById('genNumbers').checked;
+            const useSymbols = document.getElementById('genSymbols').checked;
+            const resultDiv = document.getElementById('genResult');
+
+            if (length < 8) {
+                resultDiv.innerHTML = '<p style="color: #f44336;">Length must be at least 8 characters</p>';
+                resultDiv.classList.add('show');
+                return;
+            }
+
+            let chars = 'abcdefghijklmnopqrstuvwxyz';
+            if (useUppercase) chars += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            if (useNumbers) chars += '0123456789';
+            if (useSymbols) chars += '!@#$%^&*()_+-=[]{}|;:,.<>?';
+
+            let password = '';
+            const array = new Uint32Array(length);
+            crypto.getRandomValues(array);
+            
+            for (let i = 0; i < length; i++) {
+                password += chars[array[i] % chars.length];
+            }
+
+            const entropy = calculateEntropy(password);
+
+            let html = `
+                <div class="generated-password">${password}</div>
+                <div class="entropy-display">Entropy: ${entropy} bits</div>
+                <button class="copy-btn" onclick="copyPassword('${password}')">📋 Copy Password</button>
+            `;
+
+            resultDiv.innerHTML = html;
+            resultDiv.classList.add('show');
+
+            // Add to history
+            addToHistory(password);
+        }
+
+        // Copy password to clipboard
+        function copyPassword(password) {
+            navigator.clipboard.writeText(password).then(() => {
+                alert('Password copied to clipboard!');
+            });
+        }
+
+        // Check breach using HaveIBeenPwned API
+        async function checkBreach() {
+            const password = document.getElementById('breachInput').value;
+            const resultDiv = document.getElementById('breachResult');
+
+            if (!password) {
+                resultDiv.innerHTML = '<p style="color: #f44336;">Please enter a password</p>';
+                resultDiv.classList.add('show');
+                return;
+            }
+
+            resultDiv.innerHTML = '<p>🔍 Checking breach database...</p>';
+            resultDiv.classList.add('show');
+
+            try {
+                const encoder = new TextEncoder();
+                const data = encoder.encode(password);
+                const hashBuffer = await crypto.subtle.digest('SHA-1', data);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+                
+                const prefix = hashHex.substring(0, 5);
+                const suffix = hashHex.substring(5);
+
+                const response = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`);
+                const text = await response.text();
+                
+                const hashes = text.split('\n');
+                let found = false;
+                let count = 0;
+
+                for (let hash of hashes) {
+                    const [hashSuffix, hashCount] = hash.split(':');
+                    if (hashSuffix === suffix) {
+                        found = true;
+                        count = parseInt(hashCount);
+                        break;
+                    }
+                }
+
+                if (found) {
+                    resultDiv.innerHTML = `
+                        <div class="breach-warning">
+                            <strong>⚠️ BREACH DETECTED!</strong>
+                            <p>This password appeared <strong>${count.toLocaleString()}</strong> times in data breaches!</p>
+                            <p>🚨 DO NOT USE THIS PASSWORD!</p>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="breach-safe">
+                            <strong>✅ No Breaches Found</strong>
+                            <p>This password hasn't appeared in known data breaches.</p>
+                            <p>Note: Still verify password strength!</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<p style="color: #f44336;">⚠️ Error checking breach database. Please try again.</p>`;
+            }
+        }
+
+        // Add password to history
+        function addToHistory(password) {
+            passwordHistory.unshift(password);
+            if (passwordHistory.length > 5) passwordHistory.pop();
+            updateHistoryDisplay();
+        }
+
+        // Update history display
+        function updateHistoryDisplay() {
+            const historyDiv = document.getElementById('historyList');
+            
+            if (passwordHistory.length === 0) {
+                historyDiv.innerHTML = '<p style="color: #999; font-size: 0.9em; margin-top: 10px;">No passwords generated yet</p>';
+                return;
+            }
+
+            let html = '';
+            passwordHistory.forEach((pwd, index) => {
+                const strength = pwd.length >= 12 ? '💪 Strong' : pwd.length >= 8 ? '⚠️ Moderate' : '❌ Weak';
+                html += `
+                    <div class="history-item">
+                        <span class="history-password">${pwd}</span>
+                        <span class="history-strength">${strength}</span>
+                    </div>
+                `;
+            });
+
+            historyDiv.innerHTML = html;
+        }
+
+        // Clear history
+        function clearHistory() {
+            if (confirm('Clear all password history?')) {
+                passwordHistory = [];
+                updateHistoryDisplay();
+            }
+        }
+
+        // Initialize
+        updateHistoryDisplay();
+    </script>
+</body>
+</html>
